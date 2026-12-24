@@ -26,6 +26,9 @@
     timer = setTimeout(() => toast.textContent = '', 2200);
   }
   const paths = {
+    spark: 'M12 2v20M2 12h20M5 5l14 14M19 5 5 19',
+    stack: 'm3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4',
+    bolt: 'm14 2-11 12h8l-1 8 11-13h-8z',
     bookmark: 'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z',
     moon: 'M21 13a9 9 0 1 1-10-10A7 7 0 0 0 21 13Z',
     sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -50,7 +53,7 @@
   const date = p => new Date(p.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const saveButton = p => '<button class="square save" data-file="'+escape(p.file)+'">'+icon('bookmark')+'</button>';
   const prefix = home ? '' : './';
-  $('#bar').innerHTML = '<div class="wrap top"><a class="brand" href="./"><img alt="" width="35" height="35" src="assets/mark.svg">Daily Coding Refresher</a><nav aria-label="Main"><a href="'+prefix+'#today">Today</a><a href="'+prefix+'#archive">Archive</a><a href="'+prefix+'#saved">'+icon('bookmark')+'Saved<span id="count"></span></a></nav><button id="theme" class="square"></button></div>';
+  $('#bar').innerHTML = '<div class="wrap top"><a class="brand" href="./"><img alt="" width="35" height="35" src="assets/mark.svg?v=2">Daily Coding Refresher</a><nav aria-label="Main"><a href="'+prefix+'#today">Today</a><a href="'+prefix+'#archive">Archive</a><a href="'+prefix+'#saved">'+icon('bookmark')+'Saved<span id="count"></span></a></nav><button id="theme" class="square"></button></div>';
   $('footer').innerHTML = '<div class="wrap bottom"><span>Daily Coding Refresher</span><a href="https://github.com/chandanch/daily-coding-refresher">'+icon('github')+' View on GitHub</a></div>';
   function theme(dark) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -146,12 +149,12 @@
     const q = p.preview;
     const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date());
     $('#featured').innerHTML =
-      '<div class="eyebrow"><span></span>'+(p.date === today ? 'Today’s' : 'Latest')+' refresher</div>'+
+      '<div class="eyebrow">'+icon('spark')+(p.date === today ? 'Today’s' : 'Latest')+' refresher<span></span><time>'+date(p)+'</time></div>'+
       '<h1>'+escape(p.title).replace(/(\w+\([^()]*\))/g,'<code>$1</code>')+'</h1>'+
       '<p>'+escape(p.summary)+'</p>'+
-      '<div class="meta">'+logo(p.topic)+'<strong>'+escape(p.topic)+'</strong> <i></i>'+date(p)+'<i></i>'+icon('clock')+p.minutes+' min read</div>'+
+      '<div class="meta">'+logo(p.topic)+'<strong>'+escape(p.topic)+'</strong><i></i>'+icon('clock')+p.minutes+' min read</div>'+
       '<div class="actions"><a class="primary" href="'+escape(p.file)+'">Read refresher '+icon('arrow')+'</a>'+saveButton(p)+'</div>';
-    $('#quiz').innerHTML = '<pre data-name="'+escape(q.name)+'"><code>'+escape(q.code)+'</code></pre><div class="challenge"><h3>'+escape(q.question)+'</h3><div class="options">'+q.options.map(x=>'<button>'+escape(x)+'</button>').join('')+'</div><p role="status"></p></div>';
+    $('#quiz').innerHTML = '<pre data-name="'+escape(q.name)+'"><code>'+escape(q.code)+'</code></pre><div class="challenge"><h3>'+icon('bolt')+escape(q.question)+'</h3><div class="options">'+q.options.map((x,i)=>'<button><span aria-hidden="true">'+String.fromCharCode(65+i)+'</span>'+escape(x)+'</button>').join('')+'</div><p role="status"></p></div>';
     const choices = all('.options button');
     choices.forEach((b,i) => b.onclick = () => {
       choices.forEach((item,n) => {
@@ -170,6 +173,7 @@
   }
   if (home) {
     feature(posts[0]);
+    $('#heading').insertAdjacentHTML('beforebegin',icon('stack'));
     $('[data-icon="search"]').innerHTML = icon('search');
     $('.filters').innerHTML = ['All',...Object.keys(symbols)].map(t => '<button data-topic="'+t+'">'+(t==='All' ? '' : logo(t))+t+'</button>').join('');
     all('.filters button').forEach(b => b.onclick = () => {filter = b.dataset.topic; render();});
@@ -183,6 +187,7 @@
     window.addEventListener('hashchange',navigate);
     navigate();
   } else if (current) {
+    document.body.classList.add('reading');
     $('.end').insertAdjacentHTML('beforeend',saveButton(current));
     $('article .meta').insertAdjacentHTML('afterbegin',logo(current.topic));
     updateSaved();
