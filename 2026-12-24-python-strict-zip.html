@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Catch mismatched lists with zip(strict=True) · Daily Coding Refresher</title>
+  <meta name="description" content="Use strict zip in Python 3.10+ to catch a missing amount before an invoice import writes any rows.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-24-python-strict-zip.html">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>Python 3.10+</strong> · <time datetime="2026-12-24">24 Dec 2026</time> · 2 min read</div>
+      <h1>Catch mismatched lists with <code>zip(strict=True)</code></h1>
+      <p class="intro">Your import reports success. The spreadsheet had three invoices, but only two reached the database. Where did invoice C go?</p>
+      <h2>Reproduce the missing row</h2>
+      <p>Run this with Python 3.10 or later. Each amount belongs to the invoice at the same position.</p>
+      <pre data-name="invoices.py"><code>ids = ["A", "B", "C"]
+amounts = [80, 45]
+
+rows = list(zip(ids, amounts))
+print(rows)</code></pre>
+      <p class="output">Output <samp>[('A', 80), ('B', 45)]</samp></p>
+      <p>By default, <code>zip()</code> stops as soon as one input runs out. There’s no amount left for C, so the loop finishes without an error.</p>
+      <figure>
+        <table>
+          <thead><tr><th>Invoice</th><th>Amount</th><th>Default zip()</th><th>Strict zip()</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>80</td><td>Pair 1</td><td>Pair 1</td></tr>
+            <tr><td>B</td><td>45</td><td>Pair 2</td><td>Pair 2</td></tr>
+            <tr><td>C</td><td>Missing</td><td>Stops</td><td>ValueError</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Both versions produce the first two pairs. They diverge on the third request.</figcaption>
+      </figure>
+      <h2>Check the whole batch before writing</h2>
+      <p>Add <code>strict=True</code> when the inputs must be the same length. For a small batch, collect every pair before calling the code that saves it.</p>
+      <pre data-name="validate.py"><code>def prepare_rows(ids, amounts):
+    return list(zip(ids, amounts, strict=True))
+
+try:
+    rows = prepare_rows(["A", "B", "C"], [80, 45])
+except ValueError:
+    print("Rejected: invoice and amount counts differ")
+else:
+    print("Ready to save:", rows)</code></pre>
+      <p class="output">Output <samp>Rejected: invoice and amount counts differ</samp></p>
+      <aside><strong>Why keep <code>list()</code>?</strong> The check happens as you consume the iterator. If you write directly inside a loop, you could save A and B before Python reaches C. For a large stream, use a database transaction that rolls back on failure.</aside>
+      <h2>Try it yourself</h2>
+      <p>Add <code>60</code> as the third amount. Then swap the first two amounts. Which mistake will strict mode catch?</p>
+      <details><summary>Show the answer</summary>
+        <p>Neither run raises an error. Adding 60 restores the missing pair. Swapping 80 and 45 keeps the counts equal but sends the wrong amounts to A and B. When ordering is uncertain, match records by invoice ID.</p>
+        <pre data-name="check.py"><code>ids = ["A", "B", "C"]
+for amounts in ([80, 45, 60], [45, 80, 60]):
+    print(list(zip(ids, amounts, strict=True)))</code></pre>
+      </details>
+      <p class="refs">Further reading · <a href="https://docs.python.org/3/library/functions.html#zip">Python’s zip() reference</a> · <a href="https://peps.python.org/pep-0618/">PEP 618</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>
