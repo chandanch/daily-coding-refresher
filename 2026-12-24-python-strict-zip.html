@@ -6,12 +6,12 @@
   <title>Catch mismatched lists with zip(strict=True) · Daily Coding Refresher</title>
   <meta name="description" content="Use strict zip in Python 3.10+ to catch a missing amount before an invoice import writes any rows.">
   <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-24-python-strict-zip.html">
-  <link rel="icon" href="assets/mark.svg?v=2">
-  <meta name="theme-color" content="#5345ee">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
   <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
   <script src="catalog.js"></script>
-  <script src="assets/site.js?v=2" defer></script>
+  <script src="assets/site.js?v=4" defer></script>
 </head>
 <body>
   <header id="bar"></header>
@@ -54,7 +54,7 @@ else:
     print("Ready to save:", rows)</code></pre>
       <p class="output">Output <samp>Rejected: invoice and amount counts differ</samp></p>
       <aside><strong>Why keep <code>list()</code>?</strong> The check happens as you consume the iterator. If you write directly inside a loop, you could save A and B before Python reaches C. For a large stream, use a database transaction that rolls back on failure.</aside>
-      <h2>Try it yourself</h2>
+      <h2 id="practice">Try it yourself</h2>
       <p>Add <code>60</code> as the third amount. Then swap the first two amounts. Which mistake will strict mode catch?</p>
       <details><summary>Show the answer</summary>
         <p>Neither run raises an error. Adding 60 restores the missing pair. Swapping 80 and 45 keeps the counts equal but sends the wrong amounts to A and B. When ordering is uncertain, match records by invoice ID.</p>

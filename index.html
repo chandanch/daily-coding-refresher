@@ -6,28 +6,24 @@
   <title>Daily Coding Refresher · One practical coding pattern a day</title>
   <meta name="description" content="Short, hands-on lessons in Python, FastAPI, JavaScript, Node.js and React.js. Predict the output, copy the code and try a challenge.">
   <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/">
-  <link rel="icon" href="assets/mark.svg?v=2">
-  <meta name="theme-color" content="#5345ee">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
   <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
   <script src="catalog.js"></script>
-  <script src="assets/site.js?v=2" defer></script>
+  <script src="assets/site.js?v=4" defer></script>
 </head>
 <body>
   <header id="bar"></header>
-  <main id="main">
-    <section class="hero" id="today" aria-label="Latest refresher">
-      <div class="wrap split">
-        <div id="featured"></div>
-        <div id="quiz"></div>
-      </div>
-    </section>
-    <section class="wrap archive" id="archive">
-      <div class="toolbar">
-        <h2 id="heading">All refreshers</h2>
-        <label class="search"><span data-icon="search"></span><input id="search" type="search" aria-label="Search refreshers" placeholder="Search refreshers…" autocomplete="off"><kbd>/</kbd></label>
-      </div>
+  <main class="wrap" id="main">
+    <h1 class="masthead"><span>Daily Coding Refresher<span class="period">.</span></span></h1>
+    <div class="toolbar">
       <div class="filters" role="group" aria-label="Filter by technology"></div>
+      <label class="search"><input id="search" type="search" aria-label="Search refreshers" placeholder="Search refreshers" autocomplete="off"><span data-icon="search"></span></label>
+    </div>
+    <section id="featured" aria-label="Featured refresher"></section>
+    <section id="library" aria-labelledby="heading">
+      <h2 id="heading" class="sr">More refreshers</h2>
       <div id="results" aria-live="polite"></div>
     </section>
     <noscript>Enable JavaScript to browse the archive or <a href="2026-12-24-python-strict-zip.html">read the first Python refresher</a>.</noscript>
