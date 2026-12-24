@@ -25,7 +25,7 @@ pre,code,samp,kbd{font-family:var(--mono)}
 .top,.brand,.top nav,.tools,.open-quiz,.square,.toolbar,.filters,.search,.stamp,.tags,.actions,.actions a,.caption,.bottom,.bottom a,.dialog-bar,.tab,.end{display:flex;align-items:center}
 .top,.toolbar,.stamp,.actions,.bottom,.caption,.dialog-bar,.tab,.end{justify-content:space-between}
 .top{min-height:76px;gap:44px;border-bottom:1px solid var(--line)}
-.brand{gap:9px;font-size:24px;line-height:1;font-weight:650;letter-spacing:-.065em}
+.brand{gap:9px;font-size:24px;line-height:1;font-weight:650;letter-spacing:-.045em}
 .top nav{gap:30px;margin-right:auto}
 .top nav a{font-size:14px;color:var(--body);letter-spacing:-.01em;padding:10px 0;position:relative}
 .top nav a[aria-current="page"]{color:var(--ink);font-weight:500}
@@ -39,8 +39,8 @@ pre,code,samp,kbd{font-family:var(--mono)}
 .open-quiz{gap:18px;background:var(--ink);color:var(--page);border-radius:40px;font-size:14px;font-weight:500;padding:10px 18px}
 .open-quiz .icon{width:15px}
 .open-quiz:hover{background:var(--pop);color:#171715}
-.masthead{font-size:10vw;line-height:1.01;font-weight:300;letter-spacing:-.082em;padding:.24em 0 .3em}
-.masthead>span{display:inline-block;white-space:nowrap;letter-spacing:-.082em}
+.masthead{font-size:10vw;line-height:1.01;font-weight:300;letter-spacing:-.047em;padding:.2em 0 .26em}
+.masthead>span{display:inline-block;white-space:nowrap;letter-spacing:-.047em}
 .period{color:var(--pop)}
 .toolbar{border-block:1px solid var(--line);padding:17px 0;gap:16px}
 .filters{flex-wrap:wrap;gap:8px}
@@ -59,13 +59,17 @@ pre,code,samp,kbd{font-family:var(--mono)}
 .visual .cover{position:absolute;inset:0;height:100%}
 .art{position:relative;overflow:hidden}
 .art:before{content:"";position:absolute;inset:-1%;background-image:url(collection.jpg);background-size:200% 200%}
+@supports (width:1cqh){
+  .visual .art{container-type:size}
+  .visual .art:before{inset:auto;top:50%;left:50%;width:max(102%,153cqh);height:auto;aspect-ratio:3/2;transform:translate(-50%,-50%)}
+}
 .art1:before{background-position:left top}
 .art2:before{background-position:right top}
 .art3:before{background-position:left bottom}
 .art4:before{background-position:right bottom}
 .story{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:clamp(26px,3vw,46px)}
 .stamp{width:100%;color:var(--body);font-size:12px;text-transform:uppercase;letter-spacing:.025em;font-weight:500}
-.story h2{font-size:clamp(34px,3.25vw,46px);line-height:1.08;margin:18px 0 20px;letter-spacing:-.052em;text-wrap:balance}
+.story h2{font-size:clamp(34px,3.25vw,46px);line-height:1.08;margin:18px 0 20px;letter-spacing:-.038em;text-wrap:balance}
 .tags{flex-wrap:wrap;gap:7px}
 .tag{display:inline-block;padding:4px 12px;font-size:13px;color:var(--body)}
 .tag:first-letter{text-transform:uppercase}
@@ -124,7 +128,7 @@ pre{font-size:14px;line-height:1.9;overflow:auto;tab-size:4;padding:21px 24px;co
 .reader .back{font-size:15px;color:var(--body);text-decoration:none}
 .reader .meta{margin:40px 0 15px;font-size:14px;color:var(--quiet)}
 .reader .meta strong{font-weight:500;color:var(--accent)}
-.reader h1{font-size:clamp(37px,5vw,60px);line-height:1.05;letter-spacing:-.06em;text-wrap:balance}
+.reader h1{font-size:clamp(37px,5vw,60px);line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
 .reader h1 code{font-size:.84em}
 .reader h2{font-size:clamp(25px,3vw,32px);font-weight:500;letter-spacing:-.04em;margin-top:44px;scroll-margin-top:32px}
 .reader p,.reader aside,.reader details{color:var(--body);line-height:1.7;margin:18px 0;font-size:18px}
@@ -161,7 +165,7 @@ summary{border:1px solid var(--line);background:var(--paper);padding:12px 16px;b
   .toolbar{flex-direction:column;align-items:stretch;gap:12px}
   .search{width:100%}
   #featured:not([hidden]){grid-template-columns:1fr}
-  .visual{min-height:0;aspect-ratio:1.65}
+  .visual{min-height:0;aspect-ratio:1.5}
   #results{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top{gap:30px}
   .top nav{gap:20px}
@@ -175,7 +179,7 @@ summary{border:1px solid var(--line);background:var(--paper);padding:12px 16px;b
   .tools{gap:8px}
   .open-quiz{gap:10px;padding:9px 14px;font-size:13px}
   .brand{font-size:22px}
-  .masthead{font-size:15.3vw;line-height:.98;padding:.38em 0 .44em;letter-spacing:-.07em}
+  .masthead{font-size:14.8vw;line-height:.98;padding:.38em 0 .44em;letter-spacing:-.045em}
   .masthead>span{white-space:normal;letter-spacing:inherit}
   .filters{gap:7px}
   .filters button{flex:auto;padding:7px 10px;font-size:13px}
