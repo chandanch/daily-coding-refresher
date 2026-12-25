@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why did PATCH erase the room? · Daily Coding Refresher</title>
+  <meta name="description" content="You changed the meeting time and lost the room booking. Keep omitted fields intact while still letting clients clear a value.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-25-fastapi-patch-exclude-unset.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=5">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>FastAPI · Pydantic v2</strong> · <time datetime="2026-12-25">25 Dec 2026</time> · 2 min read</div>
+      <h1>Why did PATCH erase the room?</h1>
+      <p class="intro">You move a meeting from 10:00 to 11:00. The calendar sends <code>{"start": "11:00"}</code>. When you reopen the invite, the time is right, but the room is blank.</p>
+      <h2>Find the extra key</h2>
+      <p>Run this with Python 3.10+ and Pydantic v2. Both fields are optional so the calendar can edit either one independently.</p>
+      <pre data-name="reproduce.py"><code>from pydantic import BaseModel
+
+class Edit(BaseModel):
+    start: str | None = None
+    room: str | None = None
+
+saved = {"start": "10:00", "room": "Maple"}
+edit = Edit(start="11:00")
+print(saved | edit.model_dump())</code></pre>
+      <p class="output">Output <samp>{'start': '11:00', 'room': None}</samp></p>
+      <p>The dictionary on the right wins when keys overlap. A plain <code>model_dump()</code> includes the default <code>room=None</code>, so the merge overwrites Maple. By the time you look at that dictionary, you can’t tell whether the caller asked to clear the room.</p>
+      <h2>Merge only what the client sent</h2>
+      <p>Pydantic tracks which fields the caller supplied. Use <code>exclude_unset=True</code> on the request model before merging. Try the route locally with FastAPI’s test client. Install the dependencies with <code>python -m pip install "fastapi[standard]" "pydantic&gt;=2,&lt;3"</code> and run <code>python meeting.py</code>.</p>
+      <pre data-name="meeting.py"><code>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Edit(BaseModel):
+    start: str | None = None
+    room: str | None = None
+
+app = FastAPI()
+saved = {"start": "10:00", "room": "Maple"}
+
+@app.patch("/meeting")
+def reschedule(edit: Edit):
+    saved.update(edit.model_dump(exclude_unset=True))
+    return saved
+
+with TestClient(app) as client:
+    response = client.patch("/meeting", json={"start": "11:00"})
+    print(response.json())</code></pre>
+      <p class="output">Output <samp>{'start': '11:00', 'room': 'Maple'}</samp></p>
+      <p>The dictionary stands in for one database row. In this API, sending a room name books it and sending <code>null</code> clears it.</p>
+      <figure>
+        <table>
+          <thead><tr><th>Request body</th><th>Room after PATCH</th></tr></thead>
+          <tbody>
+            <tr><td><code>{}</code></td><td>Maple</td></tr>
+            <tr><td><code>{"room": "Oak"}</code></td><td>Oak</td></tr>
+            <tr><td><code>{"room": null}</code></td><td>Cleared</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Each request starts with Maple booked.</figcaption>
+      </figure>
+      <aside><strong>Watch out for <code>exclude_none=True</code>.</strong> It drops every <code>None</code>, including an intentional clear. The calendar could report success while the old room stays booked.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>Replace the request body in <code>meeting.py</code> with <code>json={"room": None}</code>. What happens to the original start time? Run the script from scratch.</p>
+      <details><summary>Show the answer</summary>
+        <p>The meeting stays at 10:00. Only <code>room</code> was supplied, so the update clears it and leaves <code>start</code> alone.</p>
+        <pre data-name="check.py"><code>from pydantic import BaseModel
+
+class Edit(BaseModel):
+    start: str | None = None
+    room: str | None = None
+
+edit = Edit(room=None)
+print(edit.model_dump(exclude_unset=True))
+print(edit.model_dump(exclude_none=True))</code></pre>
+        <p>With the same <code>Edit</code> class, these print <samp>{'room': None}</samp> and <samp>{}</samp> respectively.</p>
+      </details>
+      <p class="refs">Further reading · <a href="https://fastapi.tiangolo.com/tutorial/body-updates/">FastAPI partial updates</a> · <a href="https://docs.pydantic.dev/latest/concepts/serialization/">Pydantic serialization</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>

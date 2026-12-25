@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2026-12-25",
+    file: "2026-12-25-fastapi-patch-exclude-unset.html",
+    topic: "FastAPI",
+    title: "Why did PATCH erase the room?",
+    summary: "You changed the meeting time and lost the room booking. Keep omitted fields intact while still letting clients clear a value.",
+    minutes: 2,
+    tags: ["PATCH", "Pydantic", "partial updates"],
+    preview: {
+      name: "room.py",
+      code: 'from pydantic import BaseModel\nclass Edit(BaseModel):\n    room: str | None = None\n\nedit = Edit(room=None)\nprint(edit.model_dump(exclude_unset=True))',
+      question: "The default is None. What gets printed?",
+      options: ["{}", "{'room': None}", "ValidationError"],
+      answer: 1,
+      why: "The caller supplied room explicitly. exclude_unset keeps it even when the value matches the default. Edit() would produce {}."
+    }
+  },
+  {
     date: "2026-12-24",
     file: "2026-12-24-python-strict-zip.html",
     topic: "Python",
