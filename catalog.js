@@ -4,16 +4,16 @@ window.refreshers = [
     file: "2026-12-26-javascript-array-fill.html",
     topic: "JavaScript",
     title: "Why did one ticket appear in all three columns?",
-    summary: "A single push puts the same ticket in To do, Doing and Done. See how fill([]) shares one list and how to give each column its own.",
+    summary: "You added T7 to To do. Why is it in Doing and Done too? See how to give each column its own list of tickets.",
     minutes: 2,
     tags: ["arrays", "fill", "object references"],
     preview: {
       name: "columns.js",
       code: 'const cols = Array(3).fill([]);\ncols[1] = [];\ncols[0].push("T7");\nconsole.log(cols.map(c => c.length).join(","));',
-      question: "After replacing the middle list, what prints?",
+      question: "How many tickets are in each column after you add T7?",
       options: ["1,0,0", "1,1,1", "1,0,1"],
       answer: 2,
-      why: "fill([]) shares one list across all three slots. Replacing slot 1 leaves slots 0 and 2 pointing to the same list, so both see the push."
+      why: "The middle column gets a new, empty list. The first and last still share a list, so both show T7."
     }
   },
   {

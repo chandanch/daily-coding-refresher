@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Why did one ticket appear in all three columns? · Daily Coding Refresher</title>
-  <meta name="description" content="A single push puts the same ticket in To do, Doing and Done. See how fill([]) shares one list and how to give each column its own.">
+  <meta name="description" content="You added T7 to To do. Why is it in Doing and Done too? See how to give each column its own list of tickets.">
   <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-26-javascript-array-fill.html">
   <link rel="icon" href="assets/mark.svg?v=4">
   <meta name="theme-color" content="#f7f7f5">
@@ -12,6 +12,16 @@
   <link rel="stylesheet" href="assets/style.css?v=5">
   <script src="catalog.js"></script>
   <script src="assets/site.js?v=4" defer></script>
+  <style>
+    .ticket-lists {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+    .ticket-lists svg {min-width:0;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+    .ticket-lists text {fill:var(--ink);font-size:15px;text-anchor:middle}
+    .ticket-lists .label {font-size:17px;font-weight:600}
+    .ticket-lists .list {fill:var(--soft);stroke:var(--accent)}
+    .ticket-lists .ticket {fill:var(--accent);font:bold 16px var(--mono)}
+    .ticket-lists .empty {fill:var(--page);stroke:var(--line)}
+    .ticket-lists path {fill:none;stroke:var(--body);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  </style>
 </head>
 <body>
   <header id="bar"></header>
@@ -20,41 +30,60 @@
     <article>
       <div class="meta"><strong>JavaScript · ES2015+</strong> · <time datetime="2026-12-26">26 Dec 2026</time> · 2 min read</div>
       <h1>Why did one ticket appear in all three columns?</h1>
-      <p class="intro">You add ticket T7 to <em>To do</em>. It immediately shows up in <em>Doing</em> and <em>Done</em> too. Before you debug the drag-and-drop handler, check how the board creates its columns.</p>
-      <h2>Count the lists</h2>
-      <p>Run each snippet separately in a browser console or Node.js. The three positions in <code>board</code> represent the three columns, left to right.</p>
+      <p class="intro">You add ticket T7 to <em>To do</em>. It shows up in <em>Doing</em> and <em>Done</em> too. What happened?</p>
+      <h2>All three columns share one list</h2>
+      <p>You want three lists of tickets, one for each column. In JavaScript, each list is an array.</p>
+      <p>Here, <code>board[0]</code> means <em>To do</em>, the first column. Run each example separately in your browser console or Node.js.</p>
       <pre data-name="shared.js"><code>const board = Array(3).fill([]);
 board[0].push("T7");
 
 console.log(JSON.stringify(board));
 console.log(board[0] === board[2]);</code></pre>
       <p class="output">Output <samp>[["T7"],["T7"],["T7"]]</samp> then <samp>true</samp></p>
-      <p>JavaScript evaluates <code>[]</code> once before calling <code>fill</code>. Each slot gets a reference to that one list. When <code>push</code> changes the list, you see the change through every slot.</p>
-      <p>The second log is the quickest way to confirm the bug. For arrays, <code>===</code> checks whether both sides refer to the same object. Even two empty lists with identical contents compare unequal if you created them separately.</p>
-      <h2>Create a list for each column</h2>
-      <p>Move the empty array inside the callback. <code>Array.from</code> calls it once per position, so this time JavaScript evaluates <code>[]</code> three times.</p>
+      <p>In <code>fill([])</code>, the <code>[]</code> creates <strong>one empty list</strong>. All three columns use that same list. Giving it a name makes this easier to see.</p>
+      <pre data-name="shared-list.js"><code>const tickets = [];
+const board = [tickets, tickets, tickets];</code></pre>
+      <p>Think of three people looking at the same shopping list. One person adds milk and everyone sees it. Here, <code>push("T7")</code> adds T7 just once, and all three columns show it.</p>
+      <p><code>board[0] === board[2]</code> asks, “Are the first and last columns using the same list?” That’s why you see <code>true</code>.</p>
+      <figure>
+        <div class="ticket-lists">
+          <svg viewBox="0 0 340 176" role="img" aria-label="With fill, To do, Doing and Done all point to one list containing T7.">
+            <text class="label" x="170" y="30">fill([]) · One shared list</text>
+            <text x="60" y="66">To do</text><text x="170" y="66">Doing</text><text x="280" y="66">Done</text>
+            <path d="M60 78C60 101 130 88 130 113m-5-5 5 5 5-5 M170 78V113m-5-5 5 5 5-5 M280 78C280 101 210 88 210 113m-5-5 5 5 5-5"/>
+            <rect class="list" x="108" y="119" width="124" height="38" rx="9"/>
+            <text class="ticket" x="170" y="144">T7</text>
+          </svg>
+          <svg viewBox="0 0 340 176" role="img" aria-label="With Array.from and a new list for each column, only To do contains T7. Doing and Done are empty.">
+            <text class="label" x="170" y="30">Array.from() · Three separate lists</text>
+            <text x="60" y="66">To do</text><text x="170" y="66">Doing</text><text x="280" y="66">Done</text>
+            <path d="M60 78V113m-5-5 5 5 5-5 M170 78V113m-5-5 5 5 5-5 M280 78V113m-5-5 5 5 5-5"/>
+            <rect class="list" x="14" y="119" width="92" height="38" rx="9"/>
+            <rect class="empty" x="124" y="119" width="92" height="38" rx="9"/>
+            <rect class="empty" x="234" y="119" width="92" height="38" rx="9"/>
+            <text class="ticket" x="60" y="144">T7</text><text x="170" y="143">Empty</text><text x="280" y="143">Empty</text>
+          </svg>
+        </div>
+        <figcaption>Follow the arrows to see which list each column uses after you add T7 to <em>To do</em>.</figcaption>
+      </figure>
+      <h2>Give each column its own list</h2>
+      <p>For three columns, you could write <code>const board = [[], [], []]</code>. Each <code>[]</code> creates a new list.</p>
+      <p>You can also let <code>Array.from()</code> do the work. The <code>3</code> tells it how many columns to make. It runs <code>() =&gt; []</code> once for each column, creating a new list every time.</p>
       <pre data-name="independent.js"><code>const board = Array.from({ length: 3 }, () =&gt; []);
 board[0].push("T7");
 
 console.log(JSON.stringify(board));
 console.log(board[0] === board[2]);</code></pre>
       <p class="output">Output <samp>[["T7"],[],[]]</samp> then <samp>false</samp></p>
-      <figure>
-        <table>
-          <thead><tr><th>After adding T7</th><th>To do</th><th>Doing</th><th>Done</th></tr></thead>
-          <tbody>
-            <tr><td>One shared list</td><td>T7</td><td>T7</td><td>T7</td></tr>
-            <tr><td>Three separate lists</td><td>T7</td><td>Empty</td><td>Empty</td></tr>
-          </tbody>
-        </table>
-        <figcaption>Only the initialization changed. The same push now affects one column.</figcaption>
-      </figure>
-      <p>If you just need three ticket counts, <code>Array(3).fill(0)</code> works fine. Incrementing a count replaces the number in that slot.</p>
-      <aside><strong>Why not use <code>Array(3).map(() =&gt; [])</code>?</strong> That array has a length of three but no entries yet. <code>map</code> skips empty slots, so the callback never runs and <code>board[0].push("T7")</code> would throw a <code>TypeError</code>.</aside>
+      <p>Now only <em>To do</em> has T7. The first and last columns have separate lists, so the same check gives you <code>false</code>.</p>
+      <aside><strong>When is <code>fill()</code> useful?</strong> If you’re counting tickets, <code>Array(3).fill(0)</code> gives you <code>[0, 0, 0]</code>. Add 1 to the first count and you get <code>[1, 0, 0]</code>.</aside>
+      <details><summary>Could I use <code>Array(3).map(() =&gt; [])</code>?</summary>
+        <p><code>Array(3)</code> leaves three empty spaces. <code>map()</code> skips them, so it never creates the lists. If you try to add T7, you’ll get a <code>TypeError</code> because there’s no list to add it to.</p>
+      </details>
       <h2 id="practice">Try it yourself</h2>
-      <p>Each column now needs an object with its own <code>tickets</code> array. Create three columns, add T8 to the middle one and print the counts. Can you get <code>0,1,0</code>?</p>
+      <p>Start with three empty columns. This time, use <code>{ tickets: [] }</code> for each one. Add T8 to <em>Doing</em>, then print the number of tickets in each column. Can you get <code>0,1,0</code>?</p>
       <details><summary>Show the answer</summary>
-        <p>Create both the object and its nested list inside the callback. Returning a fresh object around a shared list would bring the bug back.</p>
+        <p>Each time <code>() =&gt; ({ tickets: [] })</code> runs, it creates a column with its own empty list. <code>board[1]</code> is the middle column, so only <em>Doing</em> gets T8.</p>
         <pre data-name="tickets.js"><code>const board = Array.from(
   { length: 3 },
   () =&gt; ({ tickets: [] })
