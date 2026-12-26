@@ -82,9 +82,15 @@ pre,code,samp,kbd{font-family:var(--mono)}
 #heading:not(.sr){font-size:clamp(30px,3vw,40px);margin-bottom:28px}
 #results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:42px 20px}
 .card{position:relative;min-width:0}
-.card>a,.card>button{display:block;width:100%;text-align:left}
+.card>a,.card>button[data-quiz]{display:block;width:100%;text-align:left}
 .card .cover{border-radius:16px}
-.card .save{position:absolute;top:14px;right:14px;background:var(--paper);border:none}
+/* Share the caption row without nesting a save button inside the article link. */
+@supports (grid-template-rows:subgrid){
+  article.card{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr)}
+  article.card>a{display:grid;grid-area:1/1/4/2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+  article.card .caption{min-height:40px;margin:10px 52px 10px 0;gap:6px;flex-wrap:wrap}
+  article.card>.save{grid-area:2/1;place-self:center end}
+}
 .caption{margin:15px 0 12px;font-size:13px;color:var(--quiet)}
 .caption .icon{color:var(--ink);width:18px}
 .card h3,.title{display:block;font-size:clamp(23px,2vw,28px);max-width:96%;letter-spacing:-.035em;line-height:1.15}
