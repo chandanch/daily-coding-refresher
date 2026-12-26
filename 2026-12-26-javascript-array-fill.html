@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why did one ticket appear in all three columns? · Daily Coding Refresher</title>
+  <meta name="description" content="A single push puts the same ticket in To do, Doing and Done. See how fill([]) shares one list and how to give each column its own.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-26-javascript-array-fill.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=5">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>JavaScript · ES2015+</strong> · <time datetime="2026-12-26">26 Dec 2026</time> · 2 min read</div>
+      <h1>Why did one ticket appear in all three columns?</h1>
+      <p class="intro">You add ticket T7 to <em>To do</em>. It immediately shows up in <em>Doing</em> and <em>Done</em> too. Before you debug the drag-and-drop handler, check how the board creates its columns.</p>
+      <h2>Count the lists</h2>
+      <p>Run each snippet separately in a browser console or Node.js. The three positions in <code>board</code> represent the three columns, left to right.</p>
+      <pre data-name="shared.js"><code>const board = Array(3).fill([]);
+board[0].push("T7");
+
+console.log(JSON.stringify(board));
+console.log(board[0] === board[2]);</code></pre>
+      <p class="output">Output <samp>[["T7"],["T7"],["T7"]]</samp> then <samp>true</samp></p>
+      <p>JavaScript evaluates <code>[]</code> once before calling <code>fill</code>. Each slot gets a reference to that one list. When <code>push</code> changes the list, you see the change through every slot.</p>
+      <p>The second log is the quickest way to confirm the bug. For arrays, <code>===</code> checks whether both sides refer to the same object. Even two empty lists with identical contents compare unequal if you created them separately.</p>
+      <h2>Create a list for each column</h2>
+      <p>Move the empty array inside the callback. <code>Array.from</code> calls it once per position, so this time JavaScript evaluates <code>[]</code> three times.</p>
+      <pre data-name="independent.js"><code>const board = Array.from({ length: 3 }, () =&gt; []);
+board[0].push("T7");
+
+console.log(JSON.stringify(board));
+console.log(board[0] === board[2]);</code></pre>
+      <p class="output">Output <samp>[["T7"],[],[]]</samp> then <samp>false</samp></p>
+      <figure>
+        <table>
+          <thead><tr><th>After adding T7</th><th>To do</th><th>Doing</th><th>Done</th></tr></thead>
+          <tbody>
+            <tr><td>One shared list</td><td>T7</td><td>T7</td><td>T7</td></tr>
+            <tr><td>Three separate lists</td><td>T7</td><td>Empty</td><td>Empty</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Only the initialization changed. The same push now affects one column.</figcaption>
+      </figure>
+      <p>If you just need three ticket counts, <code>Array(3).fill(0)</code> works fine. Incrementing a count replaces the number in that slot.</p>
+      <aside><strong>Why not use <code>Array(3).map(() =&gt; [])</code>?</strong> That array has a length of three but no entries yet. <code>map</code> skips empty slots, so the callback never runs and <code>board[0].push("T7")</code> would throw a <code>TypeError</code>.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>Each column now needs an object with its own <code>tickets</code> array. Create three columns, add T8 to the middle one and print the counts. Can you get <code>0,1,0</code>?</p>
+      <details><summary>Show the answer</summary>
+        <p>Create both the object and its nested list inside the callback. Returning a fresh object around a shared list would bring the bug back.</p>
+        <pre data-name="tickets.js"><code>const board = Array.from(
+  { length: 3 },
+  () =&gt; ({ tickets: [] })
+);
+board[1].tickets.push("T8");
+
+console.log(board.map(col =&gt; col.tickets.length).join(","));</code></pre>
+        <p class="output">Output <samp>0,1,0</samp></p>
+      </details>
+      <p class="refs">ECMAScript reference · <a href="https://tc39.es/ecma262/multipage/indexed-collections.html#sec-array.prototype.fill">fill()</a> · <a href="https://tc39.es/ecma262/multipage/indexed-collections.html#sec-array.from">Array.from()</a> · <a href="https://tc39.es/ecma262/multipage/indexed-collections.html#sec-array.prototype.map">map()</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>
