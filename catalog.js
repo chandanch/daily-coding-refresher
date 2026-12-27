@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2026-12-27",
+    file: "2026-12-27-node-content-length.html",
+    topic: "Node.js",
+    title: "How did Café make the closing brace disappear?",
+    summary: "A JSON response works for Cafe but breaks for Café. Reproduce the missing byte and set Content-Length correctly in Node.js.",
+    minutes: 2,
+    tags: ["HTTP", "Buffer", "UTF-8"],
+    preview: {
+      name: "price.js",
+      code: 'const price = "₹99";\nconsole.log(price.length, Buffer.byteLength(price));',
+      question: "What two numbers does Node.js print?",
+      options: ["3 3", "3 5", "5 5"],
+      answer: 1,
+      why: "The ₹ symbol takes one UTF-16 code unit and three UTF-8 bytes. Each digit adds one to both counts."
+    }
+  },
+  {
     date: "2026-12-26",
     file: "2026-12-26-javascript-array-fill.html",
     topic: "JavaScript",

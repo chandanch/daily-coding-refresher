@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How did Café make the closing brace disappear? · Daily Coding Refresher</title>
+  <meta name="description" content="A JSON response works for Cafe but breaks for Café. Reproduce the missing byte and set Content-Length correctly in Node.js.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-27-node-content-length.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=5">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>Node.js · 22+</strong> · <time datetime="2026-12-27">27 Dec 2026</time> · 2 min read</div>
+      <h1>How did Café make the closing brace disappear?</h1>
+      <p class="intro">A shop owner corrects “Cafe” to “Café”. Suddenly a client can’t parse the shop’s JSON. Your server logs show the closing brace right where it belongs. What did the client get?</p>
+      <h2>Read only the bytes you promised</h2>
+      <p>Your handler sets the HTTP <code>Content-Length</code> header to <code>body.length</code>. To see what that means, run <code>node read.js</code>. This simulates a client reading exactly that many bytes, without starting a server.</p>
+      <pre data-name="read.js"><code>for (const shop of ["Cafe", "Café"]) {
+  const body = JSON.stringify({ shop });
+  const bytes = Buffer.from(body, "utf8");
+  const received = bytes.subarray(0, body.length);
+  console.log(received.toString("utf8"));
+}</code></pre>
+      <p class="output">Output <samp>{"shop":"Cafe"}</samp> then <samp>{"shop":"Café"</samp></p>
+      <p>Look at the end of the second line. The accent survived. The <code>}</code> didn’t.</p>
+      <p>JavaScript counts UTF-16 code units in a string. Both names have four, so <code>body.length</code> gives you 15 both times. HTTP counts <strong>bytes</strong>. In UTF-8, <code>e</code> takes one byte and <code>é</code> takes two. That pushes the closing brace into byte 16.</p>
+      <h2>Measure the JSON you send</h2>
+      <p>If you set the header yourself, serialize the object first. Then use <code>Buffer.byteLength()</code> with the encoding you’ll use to send the body.</p>
+      <pre data-name="response.js"><code>const body = JSON.stringify({ shop: "Café" });
+const headers = {
+  "Content-Type": "application/json",
+  "Content-Length": Buffer.byteLength(body, "utf8")
+};
+
+console.log(headers["Content-Length"], body);</code></pre>
+      <p class="output">Output <samp>16 {"shop":"Café"}</samp></p>
+      <p>In a Node.js HTTP handler, pass those headers to <code>res.writeHead(200, headers)</code> and send the same string with <code>res.end(body, "utf8")</code>.</p>
+      <aside><strong>Watch for a last-minute change.</strong> If middleware compresses the response, the original JSON byte count can be wrong again. Let the component that produces the final bytes handle the length.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>An export writes one JSON record per line. Add a single newline (<code>\n</code>) after the closing brace. Can you get the byte count from the buffer you’ll send?</p>
+      <details><summary>Show the answer</summary>
+        <pre data-name="export.js"><code>const line = JSON.stringify({ shop: "Café" }) + "\n";
+const bytes = Buffer.from(line, "utf8");
+console.log(bytes.length);</code></pre>
+        <p class="output">Output <samp>17</samp></p>
+        <p>The newline adds one byte. A <code>Buffer</code> already holds the encoded bytes, so its <code>.length</code> gives you the count directly.</p>
+      </details>
+      <p class="refs">Node.js reference · <a href="https://nodejs.org/api/buffer.html#static-method-bufferbytelengthstring-encoding">Buffer.byteLength()</a> · <a href="https://nodejs.org/api/http.html#responsewriteheadstatuscode-statusmessage-headers">response.writeHead()</a> · <a href="https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-ecmascript-language-types-string-type">ECMAScript strings</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>
