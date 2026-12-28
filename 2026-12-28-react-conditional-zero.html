@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why does the button say Filters0? · Daily Coding Refresher</title>
+  <meta name="description" content="Clear the last filter and a stray zero appears. See what React receives from a short-circuit expression and how to hide the count cleanly.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-28-react-conditional-zero.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>React.js · 19</strong> · <time datetime="2026-12-28">28 Dec 2026</time> · 2 min read</div>
+      <h1>Why does the button say Filters0?</h1>
+      <p class="intro">Select two filters and the button reads <samp>Filters (2)</samp>. Clear both and it reads <samp>Filters0</samp>. The parentheses disappeared, so where did that zero come from?</p>
+      <h2>Find the zero outside the badge</h2>
+      <p>Paste this into <code>App.jsx</code> in a React starter project. Inspect the button in your browser’s Elements panel.</p>
+      <pre data-name="App.jsx"><code>export default function App() {
+  const filters = [];
+  const count = filters.length;
+  return (
+    &lt;button&gt;
+      Filters{count &amp;&amp; &lt;span&gt; ({count})&lt;/span&gt;}
+    &lt;/button&gt;
+  );
+}</code></pre>
+      <p class="output">Button text <samp>Filters0</samp></p>
+      <p>There’s no <code>&lt;span&gt;</code> in the button. The zero comes from the <em>left</em> side of <code>&amp;&amp;</code>.</p>
+      <p>JavaScript checks whether <code>count</code> is truthy. When the count is zero, it stops there and returns the original number. React receives <code>0</code> as a child and displays it, just as it would display a price or a score.</p>
+      <h2>Ask whether any filters are active</h2>
+      <p>Change the condition to <code>count &gt; 0</code>. Now the empty case gives React the boolean <code>false</code>, which leaves the space after “Filters” empty.</p>
+      <pre data-name="App.jsx"><code>export default function App() {
+  const filters = [];
+  const count = filters.length;
+  return (
+    &lt;button&gt;
+      Filters{count &gt; 0 &amp;&amp; &lt;span&gt; ({count})&lt;/span&gt;}
+    &lt;/button&gt;
+  );
+}</code></pre>
+      <p class="output">Button text <samp>Filters</samp></p>
+      <p>Try <code>const filters = ["Open", "Mine"];</code> in the same component. The comparison is true, so React renders the span and the button reads <samp>Filters (2)</samp>.</p>
+      <aside><strong>An empty array still passes.</strong> Even <code>[]</code> is truthy in JavaScript. Switching to <code>filters &amp;&amp; …</code> would keep the span on screen and give you <samp>Filters (0)</samp>.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>The results heading has a different rule. Show <samp>Results (0)</samp> when a search finds nothing. Hide the count only while it’s <code>null</code> during loading. What condition would you use?</p>
+      <details><summary>Show the answer</summary>
+        <pre data-name="App.jsx"><code>export default function App() {
+  const total = 0;
+  return &lt;h2&gt;Results{total !== null &amp;&amp; ` (${total})`}&lt;/h2&gt;;
+}</code></pre>
+        <p class="output">With <code>0</code> you get <samp>Results (0)</samp>. With <code>null</code> you get <samp>Results</samp>.</p>
+        <p>Zero is a valid search result. Testing for <code>null</code> keeps that information visible.</p>
+      </details>
+      <p class="refs">References · <a href="https://react.dev/learn/conditional-rendering">React conditional rendering</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND">JavaScript logical AND</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>

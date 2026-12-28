@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2026-12-28",
+    file: "2026-12-28-react-conditional-zero.html",
+    topic: "React.js",
+    title: "Why does the button say Filters0?",
+    summary: "Clear the last filter and a stray zero appears. See what React receives from a short-circuit expression and how to hide the count cleanly.",
+    minutes: 2,
+    tags: ["JSX", "conditional rendering", "short-circuiting"],
+    preview: {
+      name: "App.jsx",
+      code: 'export default function App() {\n  const n = 0;\n  return <p>[{n && "A"}][{n > 0 && "B"}]</p>;\n}',
+      question: "What text appears inside the paragraph?",
+      options: ["[][]", "[0][0]", "[0][]"],
+      answer: 2,
+      why: "The first expression returns the number 0, which React displays. The second returns false, which React skips."
+    }
+  },
+  {
     date: "2026-12-27",
     file: "2026-12-27-node-content-length.html",
     topic: "Node.js",
