@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How did two CSV files become one report? · Daily Coding Refresher</title>
+  <meta name="description" content="A Python import turns sale.csv and sales.csv into the same dictionary key. Trace the missing letter and keep both reports with removesuffix().">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-29-python-removesuffix.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>Python · 3.9+</strong> · <time datetime="2026-12-29">29 Dec 2026</time> · 2 min read</div>
+      <h1>How did two CSV files become one report?</h1>
+      <p class="intro">Your dashboard lists a promotion calendar from <code>sale.csv</code>. You add a revenue report called <code>sales.csv</code>. The calendar disappears, and clicking “sale” now opens the revenue report.</p>
+      <h2>Follow the dictionary key</h2>
+      <p>The import builds a lookup table from filenames. Run <code>python reports.py</code> to reproduce the bug. You can run it without creating any CSV files.</p>
+      <pre data-name="reports.py"><code>files = ["sale.csv", "sales.csv"]
+reports = {}
+
+for name in files:
+    key = name.rstrip(".csv")
+    reports[key] = name
+
+print(reports)</code></pre>
+      <p class="output">Output <samp>{'sale': 'sales.csv'}</samp></p>
+      <p>Look at the last letter of <code>sales</code>. It’s also in <code>.csv</code>.</p>
+      <p>Python treats the argument to <code>rstrip()</code> as a set of characters. Starting from the right, it removes <code>v</code>, <code>s</code>, <code>c</code> and the dot. Then it finds another <code>s</code> and removes that too. It finally stops at <code>e</code>.</p>
+      <p>Both filenames now produce the key <code>sale</code>. The second assignment silently replaces the first value.</p>
+      <h2>Remove one exact ending</h2>
+      <p>Change the line that builds the key to use <code>removesuffix()</code>. Here’s the full example with that one change.</p>
+      <pre data-name="reports.py"><code>files = ["sale.csv", "sales.csv"]
+reports = {}
+
+for name in files:
+    key = name.removesuffix(".csv")
+    reports[key] = name
+
+print(reports)</code></pre>
+      <p class="output">Output <samp>{'sale': 'sale.csv', 'sales': 'sales.csv'}</samp></p>
+      <p>Python removes one matching suffix. Even <code>sales.csv.csv</code> keeps its first <code>.csv</code>.</p>
+      <aside><strong>Check the file type separately.</strong> A missing suffix leaves the name unchanged. If the folder also contains a file called <code>sales</code>, it can still collide with <code>sales.csv</code>. Use <code>name.endswith(".csv")</code> to filter the input first.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>One supplier sends <code>Q4Sales.CSV</code>. Accept any capitalization of the extension, preserve the report name exactly and skip <code>notes.txt</code>. Which part of the filename should you lowercase?</p>
+      <details><summary>Show the answer</summary>
+        <pre data-name="supplier.py"><code>for name in ["Q4Sales.CSV", "notes.txt", "Returns.CsV"]:
+    suffix = name[-4:]
+    if suffix.lower() == ".csv":
+        print(name.removesuffix(suffix))</code></pre>
+        <p class="output">Output <samp>Q4Sales</samp> then <samp>Returns</samp></p>
+        <p>Lowercase the last four characters for the comparison. Pass the original ending to <code>removesuffix()</code> so the case matches exactly.</p>
+      </details>
+      <p class="refs">Python reference · <a href="https://docs.python.org/3/library/stdtypes.html#str.rstrip">str.rstrip()</a> · <a href="https://docs.python.org/3/library/stdtypes.html#str.removesuffix">str.removesuffix()</a> · <a href="https://docs.python.org/3/library/stdtypes.html#str.endswith">str.endswith()</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>

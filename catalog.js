@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2026-12-29",
+    file: "2026-12-29-python-removesuffix.html",
+    topic: "Python",
+    title: "How did two CSV files become one report?",
+    summary: "A Python import turns sale.csv and sales.csv into the same dictionary key. Trace the missing letter and keep both reports with removesuffix().",
+    minutes: 2,
+    tags: ["strings", "removesuffix", "filenames"],
+    preview: {
+      name: "names.py",
+      code: 'name = "docs.csv"\nprint(name.rstrip(".csv"), name.removesuffix(".csv"))',
+      question: "Which two names does Python print?",
+      options: ["docs docs", "do docs", "doc docs"],
+      answer: 1,
+      why: "rstrip keeps going past the dot and removes the s and c in docs. removesuffix stops after one exact .csv match."
+    }
+  },
+  {
     date: "2026-12-28",
     file: "2026-12-28-react-conditional-zero.html",
     topic: "React.js",
