@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why does FastAPI think “latest” is a year? · Daily Coding Refresher</title>
+  <meta name="description" content="GET /reports/latest returns 422 even though the route exists. Swap two handlers and test that both the latest report and yearly reports still work.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-30-fastapi-route-order.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>FastAPI · 0.141.1</strong> · <time datetime="2026-12-30">30 Dec 2026</time> · 3 min read</div>
+      <h1>Why does FastAPI think “latest” is a year?</h1>
+      <p class="intro">Your dashboard already links to <code>/reports/2025</code>. You add a “Latest report” button and a matching endpoint. Click it and the API complains that <code>latest</code> isn’t an integer. How did a request for a fixed URL end up with a year to validate?</p>
+      <h2>Reproduce the 422</h2>
+      <p>In a fresh Python 3.12 environment, run <code>python -m pip install fastapi==0.141.1 httpx2==2.18.4</code>. Save this as <code>reports.py</code> and run <code>python reports.py</code>. FastAPI’s <code>TestClient</code> sends the request inside the same process.</p>
+      <pre data-name="reports.py"><code>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/reports/{year}")
+def yearly(year: int):
+    return {"year": year}
+
+@app.get("/reports/latest")
+def latest():
+    return {"year": 2026}
+
+if __name__ == "__main__":
+    client = TestClient(app)
+    response = client.get("/reports/latest")
+    print(response.status_code)</code></pre>
+      <p class="output">Output <samp>422</samp></p>
+      <p>For a clue, add <code>print(response.json()["detail"][0]["loc"])</code> below the last line at the same indentation. You’ll see <samp>['path', 'year']</samp>. Only one route has a parameter named <code>year</code>.</p>
+      <h2>Put the fixed path first</h2>
+      <p>FastAPI checks these GET routes in registration order. The first pattern accepts <code>latest</code> as the path segment. <strong>Validation happens after the route is chosen.</strong> When the integer check fails, FastAPI returns 422 without trying the next route.</p>
+      <p>Replace <code>reports.py</code> with this version. Only the order of the two handlers changes.</p>
+      <pre data-name="reports.py"><code>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/reports/latest")
+def latest():
+    return {"year": 2026}
+
+@app.get("/reports/{year}")
+def yearly(year: int):
+    return {"year": year}
+
+if __name__ == "__main__":
+    client = TestClient(app)
+    response = client.get("/reports/latest")
+    print(response.status_code)</code></pre>
+      <p class="output">Output <samp>200</samp></p>
+      <p>Now <code>latest</code> matches the fixed path immediately. A request for <code>2025</code> skips that path and reaches <code>yearly()</code>.</p>
+      <aside><strong>Watch for typos.</strong> The fix covers the exact word <code>latest</code>. A misspelling like <code>/reports/lastest</code> still matches the year route and returns 422. If you want separate paths, consider <code>/reports/year/{year}</code> for the archive.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>Write a test that catches both a route swap and a handler that always returns 2026. Which two URLs would you call?</p>
+      <details><summary>Show the answer</summary>
+        <p>Save this beside the fixed file and run <code>python check_reports.py</code>.</p>
+        <pre data-name="check_reports.py"><code>from fastapi.testclient import TestClient
+from reports import app
+
+client = TestClient(app)
+for path, expected in [("latest", 2026), ("2025", 2025)]:
+    response = client.get(f"/reports/{path}")
+    assert response.status_code == 200
+    assert response.json() == {"year": expected}
+    print(path, "OK")</code></pre>
+        <p class="output">Output <samp>latest OK</samp> then <samp>2025 OK</samp></p>
+        <p>Using a past year makes the two responses different. A status check alone would miss a successful response with the wrong report.</p>
+      </details>
+      <p class="refs">FastAPI reference · <a href="https://fastapi.tiangolo.com/tutorial/path-params/#order-matters">Path parameter order</a> · <a href="https://fastapi.tiangolo.com/tutorial/testing/">Testing with TestClient</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>

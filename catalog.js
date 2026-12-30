@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2026-12-30",
+    file: "2026-12-30-fastapi-route-order.html",
+    topic: "FastAPI",
+    title: "Why does FastAPI think “latest” is a year?",
+    summary: "GET /reports/latest returns 422 even though the route exists. Swap two handlers and test that both the latest report and yearly reports still work.",
+    minutes: 3,
+    tags: ["routing", "path parameters", "TestClient"],
+    preview: {
+      name: "tickets.py",
+      code: 'from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\napp = FastAPI()\n@app.get("/tickets/{number}")\ndef ticket(number: int): return number\nprint(TestClient(app).get("/tickets/open").status_code)',
+      question: "There’s no dedicated /tickets/open route. Which status code prints?",
+      options: ["404", "200", "422"],
+      answer: 2,
+      why: "The path matches /tickets/{number}. FastAPI then tries to parse open as an integer. Validation fails, so the response is 422."
+    }
+  },
+  {
     date: "2026-12-29",
     file: "2026-12-29-python-removesuffix.html",
     topic: "Python",
