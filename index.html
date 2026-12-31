@@ -9,13 +9,56 @@
   <link rel="icon" href="assets/mark.svg?v=4">
   <meta name="theme-color" content="#f7f7f5">
   <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
   <script src="catalog.js"></script>
   <script src="assets/site.js?v=4" defer></script>
 </head>
 <body>
   <header id="bar"></header>
   <main class="wrap" id="main">
+    <div id="new-year" hidden>
+      <svg class="bursts" viewBox="0 0 200 160" aria-hidden="true">
+        <defs>
+          <g id="spark">
+            <path d="M0-13V-47M0 13V47M-13 0H-47M13 0H47M-10-10L-31-31M10 10L31 31M-10 10L-31 31M10-10L31-31"/>
+            <path stroke-dasharray="2 8" transform="rotate(22.5)" d="M0-22V-59M0 22V59M-22 0H-59M22 0H59M-16-16L-43-43M16 16L43 43M-16 16L-43 43M16-16L43-43"/>
+          </g>
+          <g id="sky">
+            <use href="#spark" x="76" y="84" stroke="#ff7848"/>
+            <use href="#spark" transform="translate(155 43) scale(.52)" stroke="#ffd288"/>
+            <path fill="#fff2cd" stroke="none" d="M22 14l2 8 8 2-8 2-2 8-2-8-8-2 8-2zm120 90 3 11 11 3-11 3-3 11-3-11-11-3 11-3z"/>
+          </g>
+        </defs>
+        <use href="#sky"/>
+      </svg>
+      <div>
+        <p class="wish">Happy New Year <strong>2027!</strong></p>
+        <p>May this be the year you build that idea you keep coming back to.</p>
+      </div>
+      <svg class="bursts" viewBox="0 0 200 160" aria-hidden="true"><use href="#sky"/></svg>
+    </div>
+    <script>
+      // The blog follows India time, including for readers in other time zones.
+      (() => {
+        const banner = document.getElementById('new-year');
+        const start = Date.parse('2027-01-01T00:00:00+05:30');
+        const end = Date.parse('2027-01-02T00:00:00+05:30');
+        const preview = new URLSearchParams(location.search).get('preview') === 'new-year-2027';
+        let timer;
+        function updateBanner() {
+          const now = Date.now();
+          banner.hidden = !preview && (now < start || now >= end);
+          clearTimeout(timer);
+          const delay = (now < start ? start : end) - now;
+          if (!preview && delay > 0 && delay <= 2147483647) {
+            timer = setTimeout(updateBanner, delay);
+          }
+        }
+        updateBanner();
+        window.addEventListener('pageshow', updateBanner);
+        document.addEventListener('visibilitychange', updateBanner);
+      })();
+    </script>
     <h1 class="masthead"><span>Daily Coding Refresher<span class="period">.</span></span></h1>
     <div class="toolbar">
       <div class="filters" role="group" aria-label="Filter by technology"></div>
