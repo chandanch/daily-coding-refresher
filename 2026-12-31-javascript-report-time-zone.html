@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How did a January order land in December’s report? · Daily Coding Refresher</title>
+  <meta name="description" content="An order arrives ten minutes into the new year in Bengaluru. JavaScript gives it a December date. Build a daily report key that respects the store’s time zone.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2026-12-31-javascript-report-time-zone.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>JavaScript · Node.js 24</strong> · <time datetime="2026-12-31">31 Dec 2026</time> · 2 min read</div>
+      <h1>How did a January order land in December’s report?</h1>
+      <p class="intro">At 12:10 a.m. on 1 January, a Bengaluru shop gets its first order of 2027. The receipt shows the right time. The daily sales export puts the order in 2026. Which line would you check first?</p>
+      <h2>Look at the timestamp before slicing it</h2>
+      <p>The export groups orders by the first ten characters of an ISO string. Save this as <code>export.js</code> and run <code>node export.js</code>.</p>
+      <pre data-name="export.js"><code>const order = new Date("2027-01-01T00:10:00+05:30");
+console.log(order.toISOString());
+console.log(order.toISOString().slice(0, 10));</code></pre>
+      <p class="output">Output <samp>2026-12-31T18:40:00.000Z</samp> then <samp>2026-12-31</samp></p>
+      <p>The year has already changed before <code>slice()</code> runs. The input’s <code>+05:30</code> means the shop is five and a half hours ahead of UTC. The <code>Z</code> at the end of the output tells you that <code>toISOString()</code> expressed the same instant in UTC. It’s still December there.</p>
+      <h2>Use the shop’s calendar for the report</h2>
+      <p>Keep the order’s <code>Date</code> for chronological comparisons. When grouping rows, ask <code>Intl.DateTimeFormat</code> for the date in the shop’s time zone. Run this version with <code>node report.js</code>.</p>
+      <pre data-name="report.js"><code>const calendar = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric", month: "2-digit", day: "2-digit"
+});
+
+function reportDay(date) {
+  const parts = calendar.formatToParts(date);
+  const { year, month, day } = Object.fromEntries(
+    parts.map(({ type, value }) =&gt; [type, value])
+  );
+  return [year, month, day].join("-");
+}
+
+const order = new Date("2027-01-01T00:10:00+05:30");
+console.log(reportDay(order));</code></pre>
+      <p class="output">Output <samp>2027-01-01</samp></p>
+      <p><code>formatToParts()</code> labels each piece of the date. Picking out <code>year</code>, <code>month</code> and <code>day</code> by name lets you build a consistent <code>YYYY-MM-DD</code> key without guessing where a locale puts the month or which separator it uses.</p>
+      <aside><strong>Locale and time zone do different jobs.</strong> Changing the locale to <code>en-IN</code> changes formatting conventions. If you leave out <code>timeZone</code>, the runtime uses its own zone. A test can pass on a laptop in Bengaluru and fail on a UTC server.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>Two orders arrive one second apart at 18:29:59 and 18:30:00 UTC on 31 December. Predict the two report keys, then append a check to <code>report.js</code>.</p>
+      <details><summary>Show the answer</summary>
+        <pre data-name="report.js"><code>const times = ["2026-12-31T18:29:59Z", "2026-12-31T18:30:00Z"];
+for (const time of times) {
+  console.log(reportDay(new Date(time)));
+}</code></pre>
+        <p class="output">Additional output <samp>2026-12-31</samp> then <samp>2027-01-01</samp></p>
+        <p>The first order arrives at 23:59:59 in Bengaluru. The second lands exactly at midnight. A UTC date slice would put both in December.</p>
+      </details>
+      <p class="refs">References · <a href="https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date.prototype.toisostring">ECMAScript toISOString()</a> · <a href="https://tc39.es/ecma402/#sec-intl.datetimeformat.prototype.formattoparts">ECMA-402 formatToParts()</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat">Intl.DateTimeFormat options</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>

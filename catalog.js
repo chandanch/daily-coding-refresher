@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2026-12-31",
+    file: "2026-12-31-javascript-report-time-zone.html",
+    topic: "JavaScript",
+    title: "How did a January order land in December’s report?",
+    summary: "An order arrives ten minutes into the new year in Bengaluru. JavaScript gives it a December date. Build a daily report key that respects the store’s time zone.",
+    minutes: 2,
+    tags: ["Date", "Intl", "time zones"],
+    preview: {
+      name: "midnight.js",
+      code: 'const t = new Date("2027-01-01T00:10:00+05:30");\nconst year = new Intl.DateTimeFormat("en-US", {\n  year: "numeric", timeZone: "Asia/Kolkata"\n});\nconsole.log(t.toISOString().slice(0, 4), year.format(t));',
+      question: "Do both calls agree on the year? What prints?",
+      options: ["2026 2027", "2027 2027", "2026 2026"],
+      answer: 0,
+      why: "At 00:10 on 1 January in Bengaluru it’s still 18:40 on 31 December in UTC. The ISO string uses UTC and the formatter uses Asia/Kolkata."
+    }
+  },
+  {
     date: "2026-12-30",
     file: "2026-12-30-fastapi-route-order.html",
     topic: "FastAPI",
