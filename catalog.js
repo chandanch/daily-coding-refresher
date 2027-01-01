@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2027-01-01",
+    file: "2027-01-01-node-duplicate-listeners.html",
+    topic: "Node.js",
+    title: "One payment, two receipts. Did the event fire twice?",
+    summary: "A worker reconnects and starts sending duplicate receipts. Count the listeners on a Node.js EventEmitter and fix the reconnect path.",
+    minutes: 2,
+    tags: ["EventEmitter", "listeners", "cleanup"],
+    preview: {
+      name: "ready.cjs",
+      code: 'const { EventEmitter } = require("node:events");\nconst bus = new EventEmitter();\nconst ping = () => console.log("ping");\nbus.on("ready", ping).on("ready", ping);\nbus.off("ready", ping);\nbus.emit("ready");',
+      question: "After one off() call, what prints?",
+      options: ["Nothing", "ping once", "ping twice"],
+      answer: 1,
+      why: "Each on() adds a registration, even for the same function. off() removes one matching registration, leaving one to print ping."
+    }
+  },
+  {
     date: "2026-12-31",
     file: "2026-12-31-javascript-report-time-zone.html",
     topic: "JavaScript",

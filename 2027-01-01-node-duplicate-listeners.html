@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>One payment, two receipts. Did the event fire twice? · Daily Coding Refresher</title>
+  <meta name="description" content="A worker reconnects and starts sending duplicate receipts. Count the listeners on a Node.js EventEmitter and fix the reconnect path.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2027-01-01-node-duplicate-listeners.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>Node.js · 22+</strong> · <time datetime="2027-01-01">1 Jan 2027</time> · 2 min read</div>
+      <h1>One payment, two receipts. Did the event fire twice?</h1>
+      <p><strong>Happy New Year 2027!</strong> Think of a problem you can solve today that stumped you a year ago. That’s what a few minutes of practice can add up to. Thank you for learning with me. I hope this year brings you the joy of building something you’ve always wanted to make.</p>
+      <p class="intro">After a reconnect, a checkout worker sends two receipts for the same payment. The payment log shows just one event. Before you investigate retries, count how many functions are waiting for that event.</p>
+      <h2>Count listeners at the point of delivery</h2>
+      <p>Save this as <code>checkout.cjs</code> and run <code>node checkout.cjs</code>. The worker keeps its event bus alive across connections.</p>
+      <pre data-name="checkout.cjs"><code>const { EventEmitter } = require("node:events");
+const bus = new EventEmitter();
+const receipt = id =&gt; console.log("Receipt", id);
+
+function connect() {
+  bus.on("paid", receipt);
+}
+
+connect();
+connect(); // reconnect
+console.log(bus.listenerCount("paid", receipt));
+bus.emit("paid", "A17");</code></pre>
+      <p class="output">Output <samp>2</samp> then <samp>Receipt A17</samp> twice</p>
+      <p>Both calls to <code>on()</code> add a registration. Node walks the list when you call <code>emit()</code>, so the same function runs twice. Passing <code>receipt</code> as the second argument to <code>listenerCount()</code> counts just that function. An analytics listener on <code>paid</code> won’t confuse the diagnosis.</p>
+      <h2>Give the subscription a lifetime</h2>
+      <p>If receipts should run for the life of the worker, move <code>bus.on("paid", receipt)</code> into startup code that runs once. If you only want receipts while connected, pair each connection with cleanup. Keep the first three lines and replace everything below them with this.</p>
+      <pre data-name="checkout.cjs"><code>function connect() {
+  bus.on("paid", receipt);
+  return () =&gt; bus.off("paid", receipt);
+}
+
+const disconnect = connect();
+disconnect();
+const stop = connect();
+bus.emit("paid", "A17");
+bus.emit("paid", "A18");
+stop();
+console.log(bus.listenerCount("paid", receipt));</code></pre>
+      <p class="output">Output <samp>Receipt A17</samp>, <samp>Receipt A18</samp>, then <samp>0</samp></p>
+      <p>Cleanup uses the same function reference that you passed to <code>on()</code>. Call it before reconnecting. Each <code>off()</code> removes at most one matching registration, so one late cleanup can leave older duplicates behind.</p>
+      <aside><strong>Would <code>once()</code> fix it?</strong> The word “once” applies to each registration. That’s useful for waiting for a worker’s first connection. What happens when you use it for a stream of payments?</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>In the original example, change <code>on</code> to <code>once</code> and append a second payment for A18. What prints for each customer, and how many listeners remain?</p>
+      <details><summary>Show the answer</summary>
+        <pre data-name="checkout.cjs"><code>bus.emit("paid", "A18");
+console.log(bus.listenerCount("paid"));</code></pre>
+        <p class="output">Full output <samp>2</samp>, <samp>Receipt A17</samp>, <samp>Receipt A17</samp>, <samp>0</samp></p>
+        <p>Both one-time listeners run for A17. By the time A18 arrives, the list is empty.</p>
+      </details>
+      <p class="refs">Node.js docs · <a href="https://nodejs.org/api/events.html#emitteroneventname-listener">on()</a> · <a href="https://nodejs.org/api/events.html#emitterlistenercounteventname-listener">listenerCount()</a> · <a href="https://nodejs.org/api/events.html#emitterremovelistenereventname-listener">removeListener() and off()</a> · <a href="https://nodejs.org/api/events.html#emitteronceeventname-listener">once()</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>
