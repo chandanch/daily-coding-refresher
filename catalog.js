@@ -1,5 +1,22 @@
 window.refreshers = [
   {
+    date: "2027-01-02",
+    file: "2027-01-02-react-state-updaters.html",
+    topic: "React.js",
+    title: "Why does “Add a pair” add only one seat?",
+    summary: "A booking button calls addSeat() twice, but the count goes from 2 to 3. Trace both calls and fix the total with a React state updater.",
+    minutes: 2,
+    tags: ["useState", "updater functions", "batching"],
+    preview: {
+      name: "App.jsx",
+      code: 'const [seats, setSeats] = useState(2);\nfunction addPair() {\n  setSeats(seats + 1);\n  setSeats(n => n + 1);\n  console.log(seats);\n}',
+      question: "The first click calls addPair(). What gets logged and what total appears next?",
+      options: ["Logs 2, shows 3", "Logs 4, shows 4", "Logs 2, shows 4"],
+      answer: 2,
+      why: "The click handler still sees 2, so it logs 2. The first call queues 3. The updater receives that 3 and adds 1, so React displays 4."
+    }
+  },
+  {
     date: "2027-01-01",
     file: "2027-01-01-node-duplicate-listeners.html",
     topic: "Node.js",

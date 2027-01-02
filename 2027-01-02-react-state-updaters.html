@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why does “Add a pair” add only one seat? · Daily Coding Refresher</title>
+  <meta name="description" content="A booking button calls addSeat() twice, but the count goes from 2 to 3. Trace both calls and fix the total with a React state updater.">
+  <link rel="canonical" href="https://chandanch.github.io/daily-coding-refresher/2027-01-02-react-state-updaters.html">
+  <link rel="icon" href="assets/mark.svg?v=4">
+  <meta name="theme-color" content="#f7f7f5">
+  <script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dcr.dark"))??matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch{}</script>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js?v=4" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="main" class="reader">
+    <a href="./#archive" class="back">← All refreshers</a>
+    <article>
+      <div class="meta"><strong>React.js · 19</strong> · <time datetime="2027-01-02">2 Jan 2027</time> · 2 min read</div>
+      <h1>Why does “Add a pair” add only one seat?</h1>
+      <p class="intro">You have two seats in your booking. You click “Add a pair” and the count goes up to three. You expected four. The button calls <code>addSeat()</code> twice, so where did the second seat go?</p>
+      <h2>Follow the first click</h2>
+      <p>Paste this into <code>App.jsx</code> in a React starter project. Click the button once.</p>
+      <pre data-name="App.jsx"><code>import { useState } from "react";
+
+export default function App() {
+  const [seats, setSeats] = useState(2);
+
+  function addSeat() {
+    setSeats(seats + 1);
+  }
+
+  function addPair() {
+    addSeat();
+    addSeat();
+  }
+
+  return (
+    &lt;button onClick={addPair}&gt;
+      Add a pair (total: {seats})
+    &lt;/button&gt;
+  );
+}</code></pre>
+      <p class="output">After one click <samp>Add a pair (total: 3)</samp></p>
+      <p>When React first draws the button, <code>seats</code> is <code>2</code>. The first call to <code>addSeat()</code> calculates <code>2 + 1</code> and asks React to set the total to <code>3</code>.</p>
+      <p>Calling <code>setSeats</code> leaves the value of <code>seats</code> inside this click handler unchanged. So the second call also calculates <code>2 + 1</code>. React groups the two updates together until the handler finishes. Both say “set the total to 3.”</p>
+      <h2>Let the second call build on the first</h2>
+      <p>Replace just <code>addSeat</code> with this version. Reload the page to start at two seats again.</p>
+      <pre data-name="App.jsx"><code>function addSeat() {
+  setSeats(n =&gt; n + 1);
+}</code></pre>
+      <p class="output">After one click <samp>Add a pair (total: 4)</samp></p>
+      <p>The function <code>n =&gt; n + 1</code> is an <em>updater</em>. React gives it the running total. The first updater gets <code>2</code> and returns <code>3</code>. React passes that <code>3</code> to the second updater, which returns <code>4</code>. Click again and the count goes from four to six.</p>
+      <p>If the button always adds exactly two seats, you can simplify <code>addPair</code> to one call, <code>setSeats(n =&gt; n + 2)</code>. The two calls are useful when you already share <code>addSeat</code> with a single-seat button.</p>
+      <aside><strong>Keep the updater free of side effects.</strong> In development, React’s Strict Mode may run an updater twice to check that it gives the same result. React ignores one result, but a booking request inside the updater could still go out twice. Send the request from the click handler.</aside>
+      <h2 id="practice">Try it yourself</h2>
+      <p>Start at two seats. Replace the body of <code>addPair</code> with these two lines. What total appears after one click?</p>
+      <pre data-name="App.jsx"><code>setSeats(n =&gt; n + 1);
+setSeats(seats + 1);</code></pre>
+      <details><summary>Show the answer</summary>
+        <p class="output">After one click <samp>Add a pair (total: 3)</samp></p>
+        <p>The updater takes the total from two to three. The second line still reads the original <code>seats</code> value of two, so it sets the total to three again. Reverse the lines and you’ll get four because the updater now receives three.</p>
+      </details>
+      <p class="refs">React docs · <a href="https://react.dev/learn/queueing-a-series-of-state-updates">Queueing a series of state updates</a> · <a href="https://react.dev/reference/react/useState">useState</a></p>
+    </article>
+    <nav class="end"><a href="./#archive">Explore all refreshers →</a></nav>
+  </main>
+  <footer></footer>
+</body>
+</html>
